@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vidyodaya Teacher Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background-color: #004d40; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 12px; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-3px); }
+        .badge-risk { background-color: #ffebee; color: #c62828; }
+        .badge-advanced { background-color: #e8f5e9; color: #2e7d32; }
+        .badge-avg { background-color: #fff3e0; color: #ef6c00; }
+        .sidebar { height: 100vh; background: white; border-right: 1px solid #ddd; padding: 20px; }
+        .topic-pill { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; background: #eceff1; color: #455a64; margin: 2px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div id="login-screen" class="container" style="max-width: 400px; margin-top: 100px;">
+        <div class="card p-4 shadow-lg">
+            <h2 class="text-center mb-4 text-teal" style="color: #004d40;">Vidyodaya Admin</h2>
+            <div class="mb-3">
+                <label class="form-label">Teacher Username</label>
+                <input type="text" id="username" class="form-control" placeholder="teacher">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="••••••••">
+            </div>
+            <button onclick="login()" class="btn btn-success w-100" style="background-color: #004d40;">Login to Hub</button>
+            <p class="text-center mt-3 small text-muted">Demo: teacher / vidya123</p>
+        </div>
+    </div>
+
+    <div id="main-portal" style="display: none;">
+        <nav class="navbar navbar-dark">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1">Vidyodaya Teacher Hub</span>
+                <div class="d-flex align-items-center">
+                    <span id="teacher-name" class="text-white me-3"></span>
+                    <button onclick="logout()" class="btn btn-sm btn-outline-light">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-4">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-2">
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action active">Dashboard</a>
+                        <a href="#" class="list-group-item list-group-item-action">Upload Notes</a>
+                        <a href="#" class="list-group-item list-group-item-action">Assignments</a>
+                        <a href="#" class="list-group-item list-group-item-action">Live Classes</a>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="col-md-10">
+                    <h3 class="mb-4">Student Analytics Tracker</h3>
+                    <div class="row" id="student-grid">
+                        <!-- Student Analytics Cards will go here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            try {
+                const res = await fetch('/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: u, password: p})
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem('v_token', data.access_token);
+                    localStorage.setItem('v_name', data.name);
+                    showPortal();
+                } else {
+                    alert("Unauthorized Access");
+                }
+            } catch (e) { alert("Server connection error"); }
+        }
+
+        function showPortal() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-portal').style.display = 'block';
+            document.getElementById('teacher-name').innerText = localStorage.getItem('v_name');
+            loadAnalytics();
+            setInterval(loadAnalytics, 15000);
+        }
+
+        function logout() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        async function loadAnalytics() {
+            const token = localStorage.getItem('v_token');
+            const res = await fetch('/teacher-dashboard', {
+                headers: {'Authorization': `Bearer ${token}`}
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            
+            const grid = document.getElementById('student-grid');
+            grid.innerHTML = data.map(s => {
+                let riskClass = s.risk === 'At Risk' ? 'badge-risk' : (s.risk === 'Advanced' ? 'badge-advanced' : 'badge-avg');
+                return `
+                    <div class="col-md-4 mb-4">
+                        <div class="card shadow-sm p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">${s.name}</h5>
+                                <span class="badge ${riskClass}">${s.risk}</span>
+                            </div>
+                            <p class="text-muted small mb-1">Avg Score: <strong>${s.avg.toFixed(1)}/5</strong></p>
+                            <p class="text-muted small mb-1">Quizzes Taken: <strong>${s.count}</strong></p>
+                            <div class="progress mb-3" style="height: 6px;">
+                                <div class="progress-bar" style="width: ${s.avg * 20}%; background-color: #00796b;"></div>
+                            </div>
+                            <h6 class="small fw-bold">Weak Topics:</h6>
+                            <div class="d-flex flex-wrap">
+                                ${s.weak.length > 0 ? s.weak.map(t => `<span class="topic-pill">${t}</span>`).join('') : '<span class="text-success small">Excellence track!</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        if (localStorage.getItem('v_token')) showPortal();
+    </script>
+</body>
+</html>

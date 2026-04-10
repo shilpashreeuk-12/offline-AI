@@ -1,0 +1,23 @@
+[
+  {
+    "id": "1",
+    "title": "Photosynthesis",
+    "content": "Photosynthesis is the process by which plants make their own food. They use sunlight, water, and carbon dioxide to create oxygen and energy in the form of sugar. The leaves of the plant absorb sunlight using a green pigment called chlorophyll. The roots absorb water from the soil.",
+    "keywords": "Photosynthesis, plants, food, sunlight, water, carbon dioxide, oxygen, sugar, leaves, chlorophyll, roots",
+    "summary": "Plants use sunlight, water, and carbon dioxide to make food and release oxygen."
+  },
+  {
+    "id": "2",
+    "title": "Water Cycle",
+    "content": "The water cycle is the continuous movement of water on, above, and below the surface of the Earth. It involves three main processes: Evaporation, Condensation, and Precipitation. The sun heats water in oceans and lakes causing it to evaporate as vapor. It then cools and forms clouds, a process called condensation. Finally, water falls back to Earth as rain or snow, called precipitation.",
+    "keywords": "water cycle, continuous movement, Earth, Evaporation, Condensation, Precipitation, sun, oceans, vapor, clouds, rain, snow",
+    "summary": "Water evaporates from oceans, condenses into clouds, and falls as rain or snow."
+  },
+  {
+    "id": "3",
+    "title": "Human Digestive System",
+    "content": "The digestive system breaks down food into nutrients, which the body uses for energy, growth, and cell repair. Food enters through the mouth where it is chewed. It travels down the esophagus into the stomach, where acids break it down further. The small intestine absorbs most of the nutrients into the bloodstream.",
+    "keywords": "digestive system, breaks down, food, nutrients, energy, mouth, chewed, esophagus, stomach, acids, small intestine, bloodstream",
+    "summary": "The digestive system processes food so the body can absorb nutrients for energy."
+  }
+]
