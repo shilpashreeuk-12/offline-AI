@@ -13,11 +13,9 @@ class LessonScreen extends StatefulWidget {
 }
 
 class _LessonScreenState extends State<LessonScreen> {
-  final TtsService _ttsService = TtsService();
-
   @override
   void dispose() {
-    _ttsService.stop();
+    TTSService.instance.stop();
     super.dispose();
   }
 
@@ -54,20 +52,15 @@ class _LessonScreenState extends State<LessonScreen> {
               children: [
                 ElevatedButton.icon(
                   onPressed: () {
-                    if (_ttsService.isPlaying) {
-                      _ttsService.stop();
-                    } else {
-                      _ttsService.speak(widget.lesson.content);
-                    }
-                    Future.delayed(const Duration(milliseconds: 100), () => setState(() {}));
+                    TTSService.instance.speak(widget.lesson.content);
                   },
-                  icon: Icon(_ttsService.isPlaying ? Icons.stop : Icons.volume_up),
-                  label: Text(_ttsService.isPlaying ? "Stop" : "Listen"),
+                  icon: const Icon(Icons.volume_up),
+                  label: const Text("Listen"),
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent, foregroundColor: Colors.white),
                 ),
                 ElevatedButton.icon(
                   onPressed: () {
-                    _ttsService.stop();
+                    TTSService.instance.stop();
                     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => QuizScreen(lesson: widget.lesson)));
                   },
                   icon: const Icon(Icons.quiz),

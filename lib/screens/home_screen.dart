@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../main.dart'; 
 import '../database/database_helper.dart';
 import '../models/lesson.dart';
 import 'lesson_screen.dart';
@@ -8,6 +7,8 @@ import 'progress_dashboard.dart';
 import 'materials_screen.dart';
 import '../services/auth_service.dart';
 import '../services/sync_service.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'chat_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -37,29 +38,29 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text('Vidyodaya Lessons'),
+        title: const Text('Vidyodaya Platform', style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.teal[800],
+        foregroundColor: Colors.white,
+        elevation: 0,
         actions: [
+          StreamBuilder<List<ConnectivityResult>>(
+            stream: Connectivity().onConnectivityChanged,
+            builder: (context, snapshot) {
+              final results = snapshot.data ?? [];
+              bool isOnline = results.isNotEmpty && !results.contains(ConnectivityResult.none);
+              return Icon(
+                isOnline ? Icons.cloud_done : Icons.cloud_off,
+                color: isOnline ? Colors.greenAccent : Colors.white54,
+              );
+            },
+          ),
+          const SizedBox(width: 10),
           IconButton(
-            icon: const Icon(Icons.library_books),
-            tooltip: '10th Grade Study Hub',
+            icon: const Icon(Icons.library_books_outlined),
             onPressed: () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const MaterialsScreen()));
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.bar_chart),
-            tooltip: 'My Progress',
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const ProgressDashboardScreen()));
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.sync),
-            tooltip: 'Force Cloud Sync',
-            onPressed: () async {
-               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Starting Sync...')));
-               await SyncService.instance.syncNow();
             },
           ),
           IconButton(
@@ -76,39 +77,57 @@ class _HomeScreenState extends State<HomeScreen> {
           : RefreshIndicator(
               onRefresh: _loadLessons,
               child: ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: lessons.length,
-              itemBuilder: (context, index) {
-                final lesson = lessons[index];
-                return Card(
-                  elevation: 2,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.teal.withOpacity(0.2),
-                      child: const Icon(Icons.menu_book, color: Colors.teal),
+                padding: const EdgeInsets.all(16),
+                itemCount: lessons.length,
+                itemBuilder: (context, index) {
+                  final lesson = lessons[index];
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 5))
+                      ],
                     ),
-                    title: Text(lesson.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
-                      child: Text(
-                        lesson.content.substring(0, lesson.content.length > 50 ? 50 : lesson.content.length) + '...',
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.teal[50],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.auto_stories, color: Colors.teal),
                       ),
+                      title: Text(lesson.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Text(
+                          lesson.content.length > 60 ? "${lesson.content.substring(0, 60)}..." : lesson.content,
+                          style: TextStyle(color: Colors.grey[600]),
+                        ),
+                      ),
+                      trailing: Icon(Icons.arrow_forward_ios, size: 14, color: Colors.teal[200]),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
+                        );
+                      },
                     ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
-                      );
-                    },
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen()));
+        },
+        backgroundColor: Colors.teal[800],
+        icon: const Icon(Icons.psychology, color: Colors.white),
+        label: const Text("ASK VIDYA AI", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+      ),
     );
   }
 }

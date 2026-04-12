@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vidyodaya Master Console</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; color: #333; padding: 40px; }
+        .container { max-width: 1200px; margin: auto; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        h1 { color: #008080; border-bottom: 2px solid #008080; padding-bottom: 10px; }
+        h2 { color: #555; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #008080; color: white; border-radius: 4px; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; color: white; }
+        .bg-student { background: #3498db; }
+        .bg-teacher { background: #e67e22; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Vidyodaya Hub | Master Forensic Console</h1>
+        
+        <div class="card">
+            <h2>👥 Registered Users</h2>
+            <table>
+                <tr><th>ID</th><th>Username</th><th>Role</th><th>Points</th><th>Joined</th></tr>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td><span class="badge bg-{{ u.role }}">{{ u.role.upper() }}</span></td>
+                    <td>{{ u.points }}</td>
+                    <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>🧠 AI generated Quizzes</h2>
+            <table>
+                <tr><th>Note ID</th><th>Questions</th><th>Last Question Preview</th></tr>
+                {% for n in notes %}
+                <tr>
+                    <td>{{ n.id }}</td>
+                    <td>{{ n.title }}</td>
+                    <td>{{ n.questions|length }} questions stored</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>📈 Forensic Analytics</h2>
+            <table>
+                <tr><th>Student</th><th>Avg Score</th><th>Risk Level</th></tr>
+                {% for a in analytics %}
+                <tr>
+                    <td>{{ a.user.username }}</td>
+                    <td>{{ a.avg_score|round(2) }}</td>
+                    <td><strong>{{ a.risk_level }}</strong></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</body>
+</html>

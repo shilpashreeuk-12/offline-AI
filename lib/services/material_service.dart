@@ -12,6 +12,7 @@ class MaterialItem {
   final String category;
   final String date;
   final bool hasQuiz;
+  final bool hasFlashcards;
   bool isDownloaded;
 
   MaterialItem({
@@ -21,6 +22,7 @@ class MaterialItem {
     required this.category, 
     required this.date,
     required this.hasQuiz,
+    this.hasFlashcards = false,
     this.isDownloaded = false,
   });
 }
@@ -49,7 +51,8 @@ class MaterialService {
             url: item['url'],
             category: item['category'],
             date: item['date'],
-            hasQuiz: item['has_quiz'] ?? false
+            hasQuiz: item['has_quiz'] ?? false,
+            hasFlashcards: item['has_flashcards'] ?? false
           );
           m.isDownloaded = await checkIfDownloaded(m.url);
           items.add(m);
@@ -100,8 +103,18 @@ class MaterialService {
         // Also Download Quiz if available
         if (item.hasQuiz) {
            final quiz = await fetchQuiz(item.id);
+           await DatabaseHelper.instance.deleteQuizQuestions(item.id);
            for (var q in quiz) {
              await DatabaseHelper.instance.saveQuizQuestion(item.id, q);
+           }
+        }
+
+        // Also Download Flashcards if available
+        if (item.hasFlashcards) {
+           final cards = await fetchFlashcards(item.id);
+           await DatabaseHelper.instance.deleteFlashcards(item.id);
+           for (var c in cards) {
+             await DatabaseHelper.instance.saveFlashcard(item.id, c);
            }
         }
 
@@ -119,5 +132,39 @@ class MaterialService {
     final file = File('${dir.path}/$filename');
     if (await file.exists()) return file;
     return null;
+  }
+
+  Future<bool> deleteMaterial(int noteId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token');
+    
+    try {
+      final res = await http.delete(
+        Uri.parse("$baseUrl/delete-material/$noteId"),
+        headers: {'Authorization': 'Bearer $token'}
+      );
+      return res.statusCode == 200;
+    } catch (e) {
+      print("Delete error: $e");
+    }
+    return false;
+  }
+
+  Future<List<dynamic>> fetchFlashcards(int noteId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token');
+    
+    try {
+      final res = await http.get(
+        Uri.parse("$baseUrl/get-flashcards/$noteId"),
+        headers: {'Authorization': 'Bearer $token'}
+      );
+      if (res.statusCode == 200) {
+        return jsonDecode(res.body);
+      }
+    } catch (e) {
+      print("Flashcard fetch error: $e");
+    }
+    return [];
   }
 }

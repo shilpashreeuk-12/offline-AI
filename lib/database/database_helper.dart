@@ -13,7 +13,7 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('vidyodaya_v2.db');
+    _database = await _initDB('vidyodaya_v4.db');
     return _database!;
   }
 
@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 4,
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -33,6 +33,18 @@ class DatabaseHelper {
     if (oldVersion < 2) {
       await db.execute('ALTER TABLE progress ADD COLUMN unique_event_id TEXT');
       await _createNotesAndAssignments(db);
+    }
+    if (oldVersion < 3) {
+      // Ensure quiz_questions exists
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS quiz_questions (
+          id INTEGER PRIMARY KEY,
+          noteId INTEGER,
+          question TEXT,
+          options TEXT,
+          answer TEXT
+        )
+      ''');
     }
   }
 
@@ -88,6 +100,15 @@ class DatabaseHelper {
         question TEXT,
         options TEXT,
         answer TEXT
+      )
+    ''');
+    
+    await db.execute('''
+      CREATE TABLE flashcards (
+        id INTEGER PRIMARY KEY,
+        noteId INTEGER,
+        front TEXT,
+        back TEXT
       )
     ''');
   }
@@ -191,5 +212,31 @@ class DatabaseHelper {
       'options': jsonDecode(row['options'] as String),
       'answer': row['answer']
     }).toList();
+  }
+
+  Future<void> deleteQuizQuestions(int noteId) async {
+    final db = await instance.database;
+    await db.delete('quiz_questions', where: 'noteId = ?', whereArgs: [noteId]);
+  }
+
+  Future<void> saveFlashcard(int noteId, dynamic c) async {
+    final db = await instance.database;
+    await db.insert('flashcards', {
+      'id': c['id'],
+      'noteId': noteId,
+      'front': c['front'],
+      'back': c['back']
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<dynamic>> getLocalFlashcards(int noteId) async {
+    final db = await instance.database;
+    final res = await db.query('flashcards', where: 'noteId = ?', whereArgs: [noteId]);
+    return res;
+  }
+
+  Future<void> deleteFlashcards(int noteId) async {
+    final db = await instance.database;
+    await db.delete('flashcards', where: 'noteId = ?', whereArgs: [noteId]);
   }
 }

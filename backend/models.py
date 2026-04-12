@@ -51,6 +51,7 @@ class Note(db.Model):
     file_url = db.Column(db.String(200))
     category = db.Column(db.String(50)) # e.g. Biology, Math
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    questions = db.relationship('QuizQuestion', backref='note', lazy=True)
 
 class Analytics(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -60,6 +61,7 @@ class Analytics(db.Model):
     quiz_count = db.Column(db.Integer, default=0)
     risk_level = db.Column(db.String(20)) # at-risk, average, advanced
     last_updated = db.Column(db.DateTime, default=datetime.utcnow)
+    user = db.relationship('User', backref='analytics', lazy=True)
 
 class QuizQuestion(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -70,3 +72,9 @@ class QuizQuestion(db.Model):
     option_c = db.Column(db.String(200))
     option_d = db.Column(db.String(200))
     correct_answer = db.Column(db.String(1)) # A, B, C, or D
+
+class Flashcard(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    note_id = db.Column(db.Integer, db.ForeignKey('note.id'), nullable=False)
+    front = db.Column(db.Text, nullable=False) # The term or concept
+    back = db.Column(db.Text, nullable=False)  # The definition or explanation

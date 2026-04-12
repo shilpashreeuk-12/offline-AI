@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/material_service.dart';
+import '../services/sync_service.dart';
 import 'package:uuid/uuid.dart';
 import '../models/progress.dart';
 import '../database/database_helper.dart';
@@ -53,7 +54,7 @@ class _AIQuizScreenState extends State<AIQuizScreen> {
   }
 
   Future<void> _finishQuiz() async {
-    // Save progress locally for sync later
+    // Save progress locally
     final progress = Progress(
       uniqueEventId: const Uuid().v4(),
       lessonId: "ai_note_${widget.noteId}",
@@ -62,6 +63,9 @@ class _AIQuizScreenState extends State<AIQuizScreen> {
       isSynced: 0,
     );
     await DatabaseHelper.instance.saveProgress(progress);
+
+    // Background Sync
+    SyncService.instance.syncNow();
 
     showDialog(
       context: context,
